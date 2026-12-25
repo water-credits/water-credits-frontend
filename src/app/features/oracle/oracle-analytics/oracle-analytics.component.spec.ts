@@ -102,6 +102,7 @@ describe('OracleAnalyticsComponent', () => {
 
     fixture = TestBed.createComponent(OracleAnalyticsComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
   });

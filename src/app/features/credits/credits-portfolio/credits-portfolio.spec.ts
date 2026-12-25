@@ -43,6 +43,7 @@ describe('CreditsPortfolioComponent', () => {
     store = TestBed.inject(MockStore);
     fixture = TestBed.createComponent(CreditsPortfolioComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 

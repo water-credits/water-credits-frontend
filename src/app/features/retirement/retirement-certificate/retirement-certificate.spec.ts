@@ -46,6 +46,7 @@ describe('RetirementCertificateComponent', () => {
 
     fixture = TestBed.createComponent(RetirementCertificateComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
