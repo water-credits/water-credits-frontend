@@ -49,9 +49,14 @@ export class GovernanceService {
     }
   }
 
-  async submitVote(proposalId: string, signedXdr: string): Promise<Proposal> {
+  async submitVote(
+    proposalId: string,
+    signedXdr: string,
+    vote?: 'for' | 'against',
+  ): Promise<Proposal> {
     return this.api.post<Proposal>(`/governance/proposals/${proposalId}/vote/submit`, {
       signedXdr,
+      ...(vote ? { vote } : {}),
     });
   }
 

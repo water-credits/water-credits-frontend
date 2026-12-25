@@ -376,7 +376,7 @@ export class CreditsPortfolioComponent implements OnInit, OnDestroy {
   }
 
   protected sellHolding(balance: CreditBalance): void {
-    this.router.navigate(['/marketplace/new'], { queryParams: { projectId: balance.projectId } });
+    this.router.navigate(['/marketplace'], { queryParams: { projectId: balance.projectId } });
   }
 
   protected closeRetireModal(): void {

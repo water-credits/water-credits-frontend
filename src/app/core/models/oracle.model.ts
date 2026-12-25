@@ -24,3 +24,11 @@ export interface OracleConfig {
   nRemovalWeight: number;
   pRemovalWeight: number;
 }
+
+export interface OracleNodeStatusResponse {
+  totalSubmissions: number;
+  pending: number;
+  confirmed: number;
+  failed: number;
+  lastSubmission: OracleSubmission | null;
+}

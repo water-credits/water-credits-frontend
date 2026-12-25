@@ -15,12 +15,6 @@ import {
   OracleTimeseriesPoint,
   PaginatedOracleSubmissions,
 } from '../models/oracle-metrics.model';
-import {
-  generateOracleAnomalies,
-  generateOracleNodes,
-  generateOracleSubmissions,
-  generateOracleTimeseries,
-} from './oracle-metrics.mock';
 
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
@@ -53,42 +47,26 @@ export class AnalyticsService {
   }
 
   async getOracleNodes(): Promise<OracleNodeHealth[]> {
-    try {
-      return await this.api.get<OracleNodeHealth[]>('/analytics/oracle-nodes');
-    } catch {
-      return generateOracleNodes();
-    }
+    return this.api.get<OracleNodeHealth[]>('/analytics/oracle-nodes');
   }
 
   async getOracleTimeseries(days = 30, nodeId?: string): Promise<OracleTimeseriesPoint[]> {
-    try {
-      return await this.api.get<OracleTimeseriesPoint[]>('/analytics/oracle-metrics/timeseries', {
-        params: { days, ...(nodeId ? { nodeId } : {}) },
-      });
-    } catch {
-      return generateOracleTimeseries(days, nodeId);
-    }
+    return this.api.get<OracleTimeseriesPoint[]>('/analytics/oracle-metrics/timeseries', {
+      params: { days, ...(nodeId ? { nodeId } : {}) },
+    });
   }
 
   async getOracleSubmissions(
     query: OracleSubmissionsQuery = {},
   ): Promise<PaginatedOracleSubmissions> {
-    try {
-      return await this.api.get<PaginatedOracleSubmissions>('/analytics/oracle-submissions', {
-        params: query as Record<string, unknown>,
-      });
-    } catch {
-      return generateOracleSubmissions(query);
-    }
+    return this.api.get<PaginatedOracleSubmissions>('/analytics/oracle-submissions', {
+      params: query as Record<string, unknown>,
+    });
   }
 
   async getOracleAnomalies(nodeId?: string): Promise<OracleAnomaly[]> {
-    try {
-      return await this.api.get<OracleAnomaly[]>('/analytics/oracle-anomalies', {
-        params: nodeId ? { nodeId } : {},
-      });
-    } catch {
-      return generateOracleAnomalies(nodeId);
-    }
+    return this.api.get<OracleAnomaly[]>('/analytics/oracle-anomalies', {
+      params: nodeId ? { nodeId } : {},
+    });
   }
 }

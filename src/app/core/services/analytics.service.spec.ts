@@ -2,11 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { AnalyticsService } from './analytics.service';
 import { ApiService } from './api.service';
 import {
-  generateOracleAnomalies,
-  generateOracleNodes,
-  generateOracleTimeseries,
-} from './oracle-metrics.mock';
-import {
   OracleAnomaly,
   OracleNodeHealth,
   OracleSubmissionsQuery,
@@ -46,10 +41,9 @@ describe('AnalyticsService oracle-metrics methods', () => {
     expect(api.get).toHaveBeenCalledWith('/analytics/oracle-nodes');
   });
 
-  it('getOracleNodes falls back to mock data when the request fails', async () => {
+  it('getOracleNodes propagates API errors instead of fabricating mock nodes', async () => {
     api.get.mockRejectedValue(new Error('network'));
-    const result = await service.getOracleNodes();
-    expect(result.length).toBe(generateOracleNodes().length);
+    await expect(service.getOracleNodes()).rejects.toThrow('network');
   });
 
   it('getOracleTimeseries forwards the range and node filters', async () => {
@@ -64,10 +58,9 @@ describe('AnalyticsService oracle-metrics methods', () => {
     });
   });
 
-  it('getOracleTimeseries falls back to mock data when the request fails', async () => {
-    api.get.mockRejectedValue(new Error('network'));
-    const result = await service.getOracleTimeseries(7, 'node-aurora');
-    expect(result.length).toBe(generateOracleTimeseries(7, 'node-aurora').length);
+  it('getOracleTimeseries propagates API errors', async () => {
+    api.get.mockRejectedValue(new Error('rpc down'));
+    await expect(service.getOracleTimeseries(7, 'node-aurora')).rejects.toThrow('rpc down');
   });
 
   it('getOracleSubmissions maps the paginated payload and params', async () => {
@@ -99,11 +92,9 @@ describe('AnalyticsService oracle-metrics methods', () => {
     expect(api.get).toHaveBeenCalledWith('/analytics/oracle-submissions', { params: query });
   });
 
-  it('getOracleSubmissions falls back to mock data when the request fails', async () => {
-    api.get.mockRejectedValue(new Error('network'));
-    const result = await service.getOracleSubmissions({ page: 1, limit: 10 });
-    expect(result.data.length).toBeGreaterThan(0);
-    expect(result.totalPages).toBeGreaterThanOrEqual(1);
+  it('getOracleSubmissions propagates API errors', async () => {
+    api.get.mockRejectedValue(new Error('timeout'));
+    await expect(service.getOracleSubmissions({ page: 1, limit: 10 })).rejects.toThrow('timeout');
   });
 
   it('getOracleAnomalies maps the API payload', async () => {
@@ -126,9 +117,8 @@ describe('AnalyticsService oracle-metrics methods', () => {
     });
   });
 
-  it('getOracleAnomalies falls back to mock data when the request fails', async () => {
-    api.get.mockRejectedValue(new Error('network'));
-    const result = await service.getOracleAnomalies();
-    expect(result.length).toBe(generateOracleAnomalies().length);
+  it('getOracleAnomalies propagates API errors', async () => {
+    api.get.mockRejectedValue(new Error('500'));
+    await expect(service.getOracleAnomalies()).rejects.toThrow('500');
   });
 });

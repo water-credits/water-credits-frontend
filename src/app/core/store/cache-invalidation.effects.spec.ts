@@ -11,16 +11,12 @@ import * as AnalyticsActions from './analytics/analytics.actions';
 import * as CreditsActions from './credits/credits.actions';
 import * as ProjectsActions from './projects/projects.actions';
 import * as FarmersActions from './farmers/farmers.actions';
-import * as MarketplaceActions from './marketplace/marketplace.actions';
-import { selectMarketplacePagination } from './marketplace/marketplace.selectors';
 import * as RetirementActions from './retirement/retirement.actions';
 import { selectRetirementPage } from './retirement/retirement.selectors';
 import { RETIREMENT_PAGE_LIMIT } from '../../features/retirement/retirement-history/retirement-history';
 
 interface PaginationOverrides {
   retirementPage?: number;
-  marketplacePage?: number;
-  marketplaceLimit?: number;
 }
 
 describe('CacheInvalidationEffects', () => {
@@ -39,15 +35,6 @@ describe('CacheInvalidationEffects', () => {
             {
               selector: selectRetirementPage,
               value: pagination.retirementPage ?? 1,
-            },
-            {
-              selector: selectMarketplacePagination,
-              value: {
-                page: pagination.marketplacePage ?? 1,
-                limit: pagination.marketplaceLimit ?? 10,
-                total: 0,
-                totalPages: 0,
-              },
             },
           ],
         }),
@@ -81,19 +68,6 @@ describe('CacheInvalidationEffects', () => {
     ]);
   });
 
-  it('preserves marketplace page and limit when refreshing after a purchase', async () => {
-    setup(of(MarketplaceActions.buyConfirmed({ listing: {} as any })), {
-      marketplacePage: 4,
-      marketplaceLimit: 10,
-    });
-
-    const actions = await firstValueFrom(effects.invalidateDependentSlices$.pipe(toArray()));
-    expect(actions).toEqual([
-      CreditsActions.loadPortfolio(),
-      MarketplaceActions.loadListings({ params: { page: 4, limit: 10 } }),
-    ]);
-  });
-
   it('emits nothing for an action with no registered mapping', async () => {
     setup(of(ProjectsActions.loadProjectsFailure({ error: 'boom' })));
 
@@ -102,8 +76,6 @@ describe('CacheInvalidationEffects', () => {
   });
 
   it('handles concurrent triggers without dropping either (mergeMap, not switchMap)', async () => {
-    // Two independent trigger actions arriving back-to-back must both fan out
-    // fully — this is the behavior mergeMap guarantees and switchMap would break.
     setup(
       of(
         FarmersActions.registerParcelSuccess({ parcel: {} as any }),
@@ -112,7 +84,6 @@ describe('CacheInvalidationEffects', () => {
     );
 
     const actions = await firstValueFrom(effects.invalidateDependentSlices$.pipe(toArray()));
-    // farmers loads (3: parcels + overview + bmps) + analytics (1) + analytics + projects (2) = 6.
     expect(actions.length).toBe(6);
   });
 });

@@ -57,3 +57,18 @@ export interface OracleSubmissionsQuery {
   nodeId?: string;
   status?: 'success' | 'failed';
 }
+
+export function anomalyTypeLabel(type: OracleAnomalyType): string {
+  switch (type) {
+    case 'missed_submission':
+      return 'Missed submission';
+    case 'high_latency':
+      return 'High latency';
+    case 'low_success_rate':
+      return 'Low success rate';
+  }
+}
+
+export function severityRank(severity: AnomalySeverity): number {
+  return severity === 'critical' ? 3 : severity === 'warning' ? 2 : 1;
+}

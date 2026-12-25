@@ -143,10 +143,10 @@ Full NgRx store (`src/app/core/store/`) with `AuthEffects` (session + wallet reh
 
 Both [src/environments/environment.ts](src/environments/environment.ts) and [src/environments/environment.prod.ts](src/environments/environment.prod.ts) are pre-wired to the live Protocol 30 Stellar Testnet deployment:
 
-- `projectRegistry`: `CBX5IXMOAV535OLJ66QZCCX6KYA2WK4WFA4K67XURQMJP753SRO5Z4YX`
-- `mrvOracle`: `CAIK5VBCEZWMAXQNPID75XPBTWKTUMIFD5664I2LRJDCX4QSRFFQLTEP`
-- `retirementRegistry`: `CA3RE47ONAU2JBL4YKIEPQCMSXZEETBY2DGRXREGP4B6LHCVQK4CYFN4`
-- `governance`: `CDBGDYJT2GHTGDBZEKYU6BL3KXKBEEH7A3ITPBPSYV3KNBZ4TKOJPUHN`
+- `projectRegistry`: `CDFP677Y43UZOPAWTLY5CDR7X44PITJESAAIQRV3MUH3C4HPIRODWQ6I`
+- `mrvOracle`: `CDY2Q4I27MHWWN4754KILYKTEJWKIVOOZPIYLOX6KFFVWQJP722BFTEX`
+- `retirementRegistry`: `CDDQB2KQ5DH455FNLIR3BK35A244JDK5DWO2RQCNU5H5Q4PJDSCXP2GO`
+- `governance`: `CAOLTCDKPCTZCIHCHGVOPPFKL3KBBIOTSYVWZTOYRAYCSXKPSOJZXO63`
 
 ---
 

@@ -4,23 +4,90 @@ import { OracleAnalyticsComponent } from './oracle-analytics.component';
 import { AnalyticsService } from '../../../core/services/analytics.service';
 import { LoggingService } from '../../../core/services/logging.service';
 import {
-  generateOracleAnomalies,
-  generateOracleNodes,
-  generateOracleSubmissions,
-  generateOracleTimeseries,
-} from '../../../core/services/oracle-metrics.mock';
+  OracleAnomaly,
+  OracleNodeHealth,
+  OracleTimeseriesPoint,
+  PaginatedOracleSubmissions,
+} from '../../../core/models/oracle-metrics.model';
+
+const FIXTURE_NODES: OracleNodeHealth[] = [
+  {
+    nodeId: 'node-aurora',
+    nodeAddress: 'GAURORA1',
+    status: 'online',
+    uptimePct: 99.4,
+    successRate: 98.5,
+    avgLatencyMs: 240,
+    submissionCount: 150,
+    missedSubmissions: 1,
+    lastSubmissionAt: '2026-12-25T10:00:00Z',
+  },
+  {
+    nodeId: 'node-borealis',
+    nodeAddress: 'GBOREALIS2',
+    status: 'degraded',
+    uptimePct: 91.0,
+    successRate: 84.0,
+    avgLatencyMs: 920,
+    submissionCount: 80,
+    missedSubmissions: 12,
+    lastSubmissionAt: '2026-12-25T09:00:00Z',
+  },
+];
+
+const FIXTURE_TIMESERIES: OracleTimeseriesPoint[] = [
+  { timestamp: '2026-12-24T00:00:00Z', success: 25, failed: 2, latencyMs: 310, uptimePct: 97.5 },
+  { timestamp: '2026-12-25T00:00:00Z', success: 30, failed: 1, latencyMs: 280, uptimePct: 98.8 },
+];
+
+const FIXTURE_SUBMISSIONS: PaginatedOracleSubmissions = {
+  data: [
+    {
+      id: 'sub-1',
+      nodeId: 'node-aurora',
+      nodeAddress: 'GAURORA1',
+      projectId: 'proj-1',
+      status: 'success',
+      latencyMs: 340,
+      txHash: 'abc123',
+      createdAt: '2026-12-25T10:00:00Z',
+    },
+    {
+      id: 'sub-2',
+      nodeId: 'node-borealis',
+      nodeAddress: 'GBOREALIS2',
+      projectId: 'proj-2',
+      status: 'failed',
+      latencyMs: 180,
+      createdAt: '2026-12-25T09:30:00Z',
+    },
+  ],
+  page: 1,
+  totalPages: 1,
+  total: 2,
+};
+
+const FIXTURE_ANOMALIES: OracleAnomaly[] = [
+  {
+    id: 'anom-1',
+    nodeId: 'node-borealis',
+    nodeAddress: 'GBOREALIS2',
+    type: 'high_latency',
+    severity: 'warning',
+    message: 'GBOREALIS2 average latency is 920ms (threshold 800ms).',
+    detectedAt: '2026-12-25T10:00:00Z',
+  },
+];
 
 describe('OracleAnalyticsComponent', () => {
   let component: OracleAnalyticsComponent;
   let fixture: ComponentFixture<OracleAnalyticsComponent>;
 
   const mockAnalytics = {
-    getOracleNodes: vi.fn().mockResolvedValue(generateOracleNodes()),
-    getOracleTimeseries: vi.fn().mockResolvedValue(generateOracleTimeseries(30)),
-    getOracleSubmissions: vi
-      .fn()
-      .mockResolvedValue(generateOracleSubmissions({ page: 1, limit: 10 })),
-    getOracleAnomalies: vi.fn().mockResolvedValue(generateOracleAnomalies()),
+    getOracleNodes: vi.fn().mockResolvedValue(FIXTURE_NODES),
+    getOracleTimeseries: vi.fn().mockResolvedValue(FIXTURE_TIMESERIES),
+    getOracleSubmissions: vi.fn().mockResolvedValue(FIXTURE_SUBMISSIONS),
+    getOracleAnomalies: vi.fn().mockResolvedValue(FIXTURE_ANOMALIES),
   };
 
   beforeEach(async () => {

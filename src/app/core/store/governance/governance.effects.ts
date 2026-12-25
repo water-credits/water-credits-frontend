@@ -169,6 +169,7 @@ export class GovernanceEffects {
               const updatedProposal = await this.governanceService.submitVote(
                 proposalId,
                 signedXdr,
+                vote,
               );
               return GovernanceActions.castVoteSuccess({
                 proposalId,

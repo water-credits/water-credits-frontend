@@ -181,7 +181,11 @@ describe('GovernanceEffects', () => {
         'STELLAR',
         mockNetworkPassphrase,
       );
-      expect(governanceServiceMock.submitVote).toHaveBeenCalledWith('prop-001', mockSignedXdr);
+      expect(governanceServiceMock.submitVote).toHaveBeenCalledWith(
+        'prop-001',
+        mockSignedXdr,
+        'for',
+      );
     });
   });
 

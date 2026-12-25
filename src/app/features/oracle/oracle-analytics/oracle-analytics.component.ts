@@ -40,8 +40,9 @@ import {
   OracleNodeHealth,
   OracleSubmissionHistoryItem,
   OracleTimeseriesPoint,
+  anomalyTypeLabel,
+  severityRank,
 } from '../../../core/models/oracle-metrics.model';
-import { anomalyTypeLabel, severityRank } from '../../../core/services/oracle-metrics.mock';
 
 type SortDirection = 'asc' | 'desc';
 

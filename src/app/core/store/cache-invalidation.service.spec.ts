@@ -1,6 +1,5 @@
 import { CacheInvalidationService, CACHE_INVALIDATION_MAP } from './cache-invalidation.service';
 import * as ProjectsActions from './projects/projects.actions';
-import * as MarketplaceActions from './marketplace/marketplace.actions';
 import * as GovernanceActions from './governance/governance.actions';
 import * as FarmersActions from './farmers/farmers.actions';
 import * as RetirementActions from './retirement/retirement.actions';
@@ -21,11 +20,6 @@ describe('CacheInvalidationService', () => {
   it('maps retirementConfirmed to credits, analytics, and retirement', () => {
     const action = RetirementActions.retirementConfirmed({ retirement: {} as any });
     expect(service.getDependentSlices(action)).toEqual(['credits', 'analytics', 'retirement']);
-  });
-
-  it('maps createListingSuccess to marketplace', () => {
-    const action = MarketplaceActions.createListingSuccess({ listing: {} as any });
-    expect(service.getDependentSlices(action)).toEqual(['marketplace']);
   });
 
   it('maps castVoteSuccess to governance', () => {
