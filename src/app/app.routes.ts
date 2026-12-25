@@ -143,32 +143,8 @@ export const routes: Routes = [
               ),
           },
           {
-            path: 'new',
-            loadComponent: () =>
-              import('./features/marketplace/marketplace-create-listing/marketplace-create-listing').then(
-                (m) => m.MarketplaceCreateListingComponent,
-              ),
-          },
-          {
-            path: 'orderbook/:projectId',
-            loadComponent: () =>
-              import('./features/marketplace/marketplace-order-book/marketplace-order-book').then(
-                (m) => m.MarketplaceOrderBookComponent,
-              ),
-          },
-          {
-            path: 'chart',
-            loadComponent: () =>
-              import('./features/marketplace/marketplace-chart/marketplace-chart').then(
-                (m) => m.MarketplaceChartComponent,
-              ),
-          },
-          {
-            path: ':id/buy',
-            loadComponent: () =>
-              import('./features/marketplace/marketplace-buy/marketplace-buy').then(
-                (m) => m.MarketplaceBuyComponent,
-              ),
+            path: '**',
+            redirectTo: '',
           },
         ],
       },
