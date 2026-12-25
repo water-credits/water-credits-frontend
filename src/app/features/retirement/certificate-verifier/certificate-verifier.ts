@@ -71,7 +71,9 @@ import {
           *ngIf="result"
           class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5"
         >
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div
+            class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4"
+          >
             <div class="flex items-center gap-3">
               <div
                 class="w-10 h-10 rounded-full flex items-center justify-center"
@@ -117,15 +119,22 @@ import {
               <div class="text-xs text-slate-500 mt-0.5">Purpose: {{ result.purpose }}</div>
             </div>
 
-            <div *ngIf="result.project" class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 sm:col-span-2">
+            <div
+              *ngIf="result.project"
+              class="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 sm:col-span-2"
+            >
               <div class="text-xs text-slate-500">Watershed Project &amp; VWBA Methodology</div>
               <div class="font-semibold text-slate-900 dark:text-white mt-0.5">
                 {{ result.project.name }}
               </div>
               <div class="text-xs text-slate-500 mt-1 flex flex-wrap gap-3">
-                <span>Methodology: <strong class="font-mono">{{ result.project.methodology }}</strong></span>
+                <span
+                  >Methodology:
+                  <strong class="font-mono">{{ result.project.methodology }}</strong></span
+                >
                 <span *ngIf="result.project.creditTokenAddress">
-                  SEP-41 Token: <strong class="font-mono">{{ result.project.creditTokenAddress }}</strong>
+                  SEP-41 Token:
+                  <strong class="font-mono">{{ result.project.creditTokenAddress }}</strong>
                 </span>
               </div>
             </div>

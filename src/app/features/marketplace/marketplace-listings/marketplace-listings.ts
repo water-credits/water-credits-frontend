@@ -63,7 +63,10 @@ import { environment } from '../../../../environments/environment';
       <div
         class="rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50/70 dark:bg-sky-950/40 p-4 text-sm text-sky-900 dark:text-sky-200 flex items-start gap-3"
       >
-        <lucide-angular [img]="ArrowLeftRightIcon" class="w-5 h-5 mt-0.5 flex-shrink-0"></lucide-angular>
+        <lucide-angular
+          [img]="ArrowLeftRightIcon"
+          class="w-5 h-5 mt-0.5 flex-shrink-0"
+        ></lucide-angular>
         <div>
           <strong>Composable by design:</strong> Each watershed project issues a strict
           <strong>SEP-41</strong> Soroban token (7 decimals, 1.0000000 = 1,000 L verified additional
@@ -85,10 +88,15 @@ import { environment } from '../../../../environments/environment';
         <p class="font-medium text-slate-700 dark:text-slate-300">
           No active watershed credit tokens listed yet.
         </p>
-        <p class="text-xs">Register a project and complete its first VWBA MRV verification round.</p>
+        <p class="text-xs">
+          Register a project and complete its first VWBA MRV verification round.
+        </p>
       </div>
 
-      <div *ngIf="!loading && projects.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div
+        *ngIf="!loading && projects.length > 0"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+      >
         <div
           *ngFor="let project of projects"
           class="card p-5 flex flex-col justify-between space-y-4 border border-slate-200 dark:border-slate-800"
@@ -117,7 +125,9 @@ import { environment } from '../../../../environments/environment';
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div
+            class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800"
+          >
             <a
               *ngIf="project.creditTokenAddress"
               [href]="explorerUrl(project.creditTokenAddress)"
