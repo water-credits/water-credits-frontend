@@ -19,6 +19,7 @@
 ## 📋 Table of Contents
 
 - [Overview](#-overview)
+- [Screenshots](#-screenshots)
 - [Architecture & Directory Structure](#-architecture--directory-structure)
 - [Feature Modules](#-feature-modules)
 - [Route Map](#-route-map)
@@ -42,6 +43,21 @@
 - **Non-Custodial Multi-Wallet Signing:** Supports Freighter, LOBSTR, and xBull via `WalletProviderRegistry` with two-phase XDR signing (`prepare` → wallet sign → `submit`) for credit retirement and governance voting, plus session wallet rehydration on page reload.
 - **Live Watershed Telemetry & Mapping:** Leaflet watershed explorer, Chart.js time-series sensor dashboards, Socket.IO real-time sensor streams, and global toast notifications.
 - **Role-Based Portals:** Project developers, farmers/watershed stewards, corporate ESG buyers, oracle operators, and protocol council administrators.
+
+---
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <th width="72%">Desktop Explorer (<code>/explore</code>)</th>
+    <th width="28%">Mobile Responsive View</th>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/explore-desktop.png" alt="Water Credits Explorer — Desktop" /></td>
+    <td><img src="docs/screenshots/explore-mobile.png" alt="Water Credits Explorer — Mobile" /></td>
+  </tr>
+</table>
 
 ---
 
