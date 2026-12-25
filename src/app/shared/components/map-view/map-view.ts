@@ -137,6 +137,9 @@ export class MapViewComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.resetDraw();
       this.bindDrawListeners();
     }
+    if (changes['height']) {
+      setTimeout(() => this.map?.invalidateSize(), 0);
+    }
   }
 
   ngOnDestroy(): void {
@@ -182,6 +185,8 @@ export class MapViewComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (this.drawMode !== 'none') {
       this.bindDrawListeners();
     }
+
+    setTimeout(() => this.map?.invalidateSize(), 0);
   }
 
   // â”€â”€ marker rendering â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

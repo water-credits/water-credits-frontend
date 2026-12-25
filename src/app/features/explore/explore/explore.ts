@@ -36,7 +36,15 @@ import { Project, ProjectFilters, ProjectStatus } from '../../../core/models/pro
           <lucide-angular [img]="MapPinIcon" class="w-5 h-5 text-stellar-blue"></lucide-angular>
           <span class="font-semibold text-slate-900 dark:text-white">Water Credits Explorer</span>
         </div>
-        <a routerLink="/auth/login" class="btn btn-sm btn-outline">Sign In</a>
+        <div class="flex items-center gap-3">
+          <a
+            routerLink="/verify"
+            class="text-sm font-medium text-slate-600 hover:text-stellar-blue"
+          >
+            Verify Certificate
+          </a>
+          <a routerLink="/auth/login" class="btn btn-sm btn-outline">Sign In</a>
+        </div>
       </header>
 
       <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
@@ -110,8 +118,24 @@ import { Project, ProjectFilters, ProjectStatus } from '../../../core/models/pro
             <app-loading-spinner size="md" label="Loading projects..."></app-loading-spinner>
           </div>
 
+          <div
+            *ngIf="!loading && loadError"
+            class="card p-4 border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 space-y-2"
+          >
+            <p class="text-sm font-medium text-amber-900 dark:text-amber-200">
+              Unable to reach the project API
+            </p>
+            <p class="text-xs text-amber-800/80 dark:text-amber-300/80">
+              Live watershed projects require the backend API to be running. You can still browse
+              the map or verify a certificate.
+            </p>
+            <button type="button" (click)="loadProjects()" class="btn btn-sm btn-outline">
+              Retry
+            </button>
+          </div>
+
           <app-empty-state
-            *ngIf="!loading && filteredProjects.length === 0"
+            *ngIf="!loading && !loadError && filteredProjects.length === 0"
             title="No projects found"
             message="Try adjusting your search or filters."
           ></app-empty-state>
@@ -195,6 +219,7 @@ export class ExploreComponent implements OnInit, OnDestroy {
   protected filteredProjects: Project[] = [];
   protected mapMarkers: MapMarker[] = [];
   protected loading = false;
+  protected loadError = false;
   protected selectedProject: Project | null = null;
   protected filterPanelOpen = false;
   protected mapHeight = 600;
@@ -233,8 +258,9 @@ export class ExploreComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async loadProjects(): Promise<void> {
+  protected async loadProjects(): Promise<void> {
     this.loading = true;
+    this.loadError = false;
     const filters: ProjectFilters = {
       page: this.pagination.page,
       limit: this.pagination.limit,
@@ -255,6 +281,7 @@ export class ExploreComponent implements OnInit, OnDestroy {
       this.applyClientFilters();
       this.updateMapMarkers();
     } catch {
+      this.loadError = true;
       this.projects = [];
       this.filteredProjects = [];
       this.mapMarkers = [];
