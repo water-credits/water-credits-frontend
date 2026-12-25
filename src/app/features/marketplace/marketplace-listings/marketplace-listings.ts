@@ -1,242 +1,181 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { NgIf, NgFor, NgClass, NgSwitch, NgSwitchCase, AsyncPipe } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
+import { NgIf, NgFor } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { Store } from '@ngrx/store';
-import { Observable, Subject } from 'rxjs';
-import { LucideAngularModule, Plus, BarChart3 } from 'lucide-angular';
-import { MarketplaceListing } from '../../../core/services/marketplace.service';
-import { AppState } from '../../../core/store/app.state';
-import * as MarketplaceActions from '../../../core/store/marketplace/marketplace.actions';
 import {
-  selectListings,
-  selectMarketplaceLoading,
-  selectMarketplaceError,
-  selectMarketplacePagination,
-} from '../../../core/store/marketplace/marketplace.selectors';
-import {
-  DataTableComponent,
-  ColumnDef,
-} from '../../../shared/components/data-table/data-table.component';
+  LucideAngularModule,
+  ExternalLink,
+  Droplets,
+  Flame,
+  ArrowLeftRight,
+  ShieldCheck,
+} from 'lucide-angular';
+import { ProjectsService } from '../../../core/services/projects.service';
+import { Project } from '../../../core/models/project.model';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge';
-import { SearchInputComponent } from '../../../shared/components/search-input/search-input';
-import { LoadingStateComponent } from '../../../shared/components/loading-state/loading-state';
-import { CreditAmountPipe } from '../../../shared/pipes/credit-amount.pipe';
-import { DateFormatPipe } from '../../../shared/pipes/date-format.pipe';
 import { StellarAddressPipe } from '../../../shared/pipes/stellar-address.pipe';
-import { NumberAbbreviatePipe } from '../../../shared/pipes/number-abbreviate.pipe';
+import { environment } from '../../../../environments/environment';
 
+/**
+ * Stellar Native SEP-41 Water Credit Liquidity Hub.
+ *
+ * Replaces the deprecated siloed custom orderbook with direct Stellar ecosystem
+ * composability: every verified watershed project deploys a standard SEP-41
+ * credit token tradable against Stellar USDC on Soroswap / Stellar DEX and
+ * non-custodially retirable for on-chain Water Stewardship Certificates.
+ */
 @Component({
   selector: 'app-marketplace-listings',
   standalone: true,
   imports: [
     NgIf,
     NgFor,
-    NgClass,
-    NgSwitch,
-    NgSwitchCase,
-    AsyncPipe,
     FormsModule,
     RouterLink,
     LucideAngularModule,
-    DataTableComponent,
     StatusBadgeComponent,
-    SearchInputComponent,
-    LoadingStateComponent,
-    CreditAmountPipe,
-    DateFormatPipe,
     StellarAddressPipe,
-    NumberAbbreviatePipe,
   ],
   template: `
     <div class="space-y-6">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="text-2xl font-bold text-slate-900 dark:text-white">Marketplace</h1>
+          <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
+            Stellar SEP-41 Liquidity Hub
+          </h1>
           <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Browse and trade water credits
+            Acquire verified VWBA v2.0 Volumetric Water Benefit Credits (1 VWBC = 1 m³) via native
+            Stellar USDC &amp; Soroswap liquidity, or retire credits for on-chain ESG certificates.
           </p>
         </div>
         <div class="flex items-center gap-3">
-          <a routerLink="/marketplace/orderbook" class="btn btn-ghost">
-            <lucide-angular [img]="BarChart3Icon" class="w-4 h-4"></lucide-angular>
-            Order Book
+          <a routerLink="/verify" class="btn btn-ghost inline-flex items-center gap-2">
+            <lucide-angular [img]="ShieldCheckIcon" class="w-4 h-4"></lucide-angular>
+            Verify Certificate
           </a>
-          <a routerLink="/marketplace/new" class="btn btn-primary">
-            <lucide-angular [img]="PlusIcon" class="w-4 h-4"></lucide-angular>
-            Create Listing
+          <a routerLink="/retirement/new" class="btn btn-primary inline-flex items-center gap-2">
+            <lucide-angular [img]="FlameIcon" class="w-4 h-4"></lucide-angular>
+            Retire Credits
           </a>
         </div>
       </div>
 
-      <div class="card p-5">
-        <div class="flex items-center gap-3">
-          <div class="flex-1">
-            <app-search-input
-              [value]="searchQuery"
-              placeholder="Search listings..."
-              (search)="onSearch($event)"
-            />
-          </div>
-          <select [(ngModel)]="statusFilter" (change)="filterByStatus(statusFilter)" class="input">
-            <option value="">All statuses</option>
-            <option value="active">Active</option>
-            <option value="sold">Sold</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-        </div>
-      </div>
-
-      <app-loading-state
-        [loading]="(loading$ | async) ?? false"
-        [error]="error$ | async"
-        [empty]="!((loading$ | async) || (error$ | async)) && (listings$ | async)?.length === 0"
-        emptyTitle="No listings found"
-        emptyMessage="There are no marketplace listings matching your criteria."
-        skeleton="table"
-        (retry)="reload()"
+      <div
+        class="rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50/70 dark:bg-sky-950/40 p-4 text-sm text-sky-900 dark:text-sky-200 flex items-start gap-3"
       >
-        <app-data-table
-          [columns]="columns"
-          [data]="(listings$ | async) || []"
-          [loading]="false"
-          [pagination]="pagination$ | async"
-          (page)="onPageChange($event)"
+        <lucide-angular [img]="ArrowLeftRightIcon" class="w-5 h-5 mt-0.5 flex-shrink-0"></lucide-angular>
+        <div>
+          <strong>Composable by design:</strong> Each watershed project issues a strict
+          <strong>SEP-41</strong> Soroban token (7 decimals, 1.0000000 = 1,000 L verified additional
+          water benefit). Secondary trades settle directly in <strong>Stellar USDC</strong> through
+          Stellar DEX / Soroswap — enabling Freighter, LOBSTR, xBull, and SEP-24 local fiat payouts
+          for watershed stewards.
+        </div>
+      </div>
+
+      <div *ngIf="loading" class="text-sm text-slate-500 py-8 text-center">
+        Loading deployed SEP-41 watershed credit tokens...
+      </div>
+
+      <div
+        *ngIf="!loading && projects.length === 0"
+        class="card p-8 text-center text-slate-500 space-y-2"
+      >
+        <lucide-angular [img]="DropletsIcon" class="w-8 h-8 mx-auto opacity-60"></lucide-angular>
+        <p class="font-medium text-slate-700 dark:text-slate-300">
+          No active watershed credit tokens listed yet.
+        </p>
+        <p class="text-xs">Register a project and complete its first VWBA MRV verification round.</p>
+      </div>
+
+      <div *ngIf="!loading && projects.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div
+          *ngFor="let project of projects"
+          class="card p-5 flex flex-col justify-between space-y-4 border border-slate-200 dark:border-slate-800"
         >
-          <ng-template #row let-row let-col="column">
-            <ng-container [ngSwitch]="col.key">
-              <ng-template ngSwitchCase="projectName">
-                <span class="font-medium text-slate-900 dark:text-white">{{
-                  row.projectName
-                }}</span>
-              </ng-template>
-              <ng-template ngSwitchCase="sellerName">
-                <span class="text-slate-600 dark:text-slate-400">{{
-                  row.sellerName || (row.sellerId | stellarAddress)
-                }}</span>
-              </ng-template>
-              <ng-template ngSwitchCase="amount">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="font-semibold text-slate-900 dark:text-white leading-snug">
+                {{ project.name }}
+              </h2>
+              <app-status-badge [status]="project.status"></app-status-badge>
+            </div>
+            <div class="text-xs text-slate-500 space-y-1">
+              <div>
+                Methodology:
                 <span class="font-mono text-slate-700 dark:text-slate-300">{{
-                  row.amount | creditAmount
+                  project.methodology
                 }}</span>
-              </ng-template>
-              <ng-template ngSwitchCase="price">
-                <span class="font-mono text-slate-700 dark:text-slate-300"
-                  >{{ row.price | numberAbbreviate }} XLM</span
-                >
-              </ng-template>
-              <ng-template ngSwitchCase="totalValue">
-                <span class="font-mono text-slate-700 dark:text-slate-300"
-                  >{{ row.totalValue | numberAbbreviate }} XLM</span
-                >
-              </ng-template>
-              <ng-template ngSwitchCase="status">
-                <app-status-badge [status]="row.status"></app-status-badge>
-              </ng-template>
-              <ng-template ngSwitchCase="createdAt">
-                <span class="text-slate-500 dark:text-slate-400">{{
-                  row.createdAt | dateFormat: 'short'
+              </div>
+              <div>Area: {{ project.areaHectares }} ha</div>
+              <div *ngIf="project.creditTokenAddress">
+                SEP-41 Contract:
+                <span class="font-mono text-slate-700 dark:text-slate-300">{{
+                  project.creditTokenAddress | stellarAddress
                 }}</span>
-              </ng-template>
-              <ng-template ngSwitchCase="actions">
-                <button
-                  *ngIf="row.status === 'active'"
-                  (click)="buyListing(row)"
-                  class="btn btn-sm btn-primary"
-                >
-                  Buy
-                </button>
-              </ng-template>
-              <ng-template ngSwitchDefault>
-                {{ row[col.key] }}
-              </ng-template>
-            </ng-container>
-          </ng-template>
-        </app-data-table>
-      </app-loading-state>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <a
+              *ngIf="project.creditTokenAddress"
+              [href]="explorerUrl(project.creditTokenAddress)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ghost btn-sm inline-flex items-center gap-1"
+            >
+              Stellar Expert
+              <lucide-angular [img]="ExternalLinkIcon" class="w-3.5 h-3.5"></lucide-angular>
+            </a>
+            <a
+              *ngIf="project.creditTokenAddress"
+              href="https://app.soroswap.finance/swap"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-ghost btn-sm inline-flex items-center gap-1"
+            >
+              Trade USDC
+              <lucide-angular [img]="ArrowLeftRightIcon" class="w-3.5 h-3.5"></lucide-angular>
+            </a>
+            <a
+              [routerLink]="['/retirement/new']"
+              [queryParams]="{ projectId: project.id }"
+              class="btn btn-primary btn-sm ml-auto"
+            >
+              Retire
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
   `,
 })
-export class MarketplaceListingsComponent implements OnInit, OnDestroy {
-  protected readonly PlusIcon = Plus;
-  protected readonly BarChart3Icon = BarChart3;
+export class MarketplaceListingsComponent implements OnInit {
+  private readonly projectsService = inject(ProjectsService);
 
-  protected listings$: Observable<MarketplaceListing[]>;
-  protected loading$: Observable<boolean>;
-  protected error$: Observable<string | null>;
-  protected pagination$: Observable<{
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  }>;
+  protected readonly ExternalLinkIcon = ExternalLink;
+  protected readonly DropletsIcon = Droplets;
+  protected readonly FlameIcon = Flame;
+  protected readonly ArrowLeftRightIcon = ArrowLeftRight;
+  protected readonly ShieldCheckIcon = ShieldCheck;
 
-  protected statusFilter = '';
-  protected searchQuery = '';
+  projects: Project[] = [];
+  loading = true;
 
-  private page = 1;
-  private destroy$ = new Subject<void>();
-
-  protected columns: ColumnDef<MarketplaceListing>[] = [
-    { key: 'projectName', label: 'Project', sortable: true },
-    { key: 'sellerName', label: 'Seller' },
-    { key: 'amount', label: 'Amount', align: 'right' },
-    { key: 'price', label: 'Price', align: 'right' },
-    { key: 'totalValue', label: 'Total Value', align: 'right' },
-    { key: 'status', label: 'Status' },
-    { key: 'createdAt', label: 'Created' },
-    { key: 'actions', label: '', align: 'right' },
-  ];
-
-  constructor(
-    private store: Store<AppState>,
-    protected router: Router,
-  ) {
-    this.listings$ = this.store.select(selectListings);
-    this.loading$ = this.store.select(selectMarketplaceLoading);
-    this.error$ = this.store.select(selectMarketplaceError);
-    this.pagination$ = this.store.select(selectMarketplacePagination);
+  async ngOnInit(): Promise<void> {
+    try {
+      const res = await this.projectsService.getProjects({ limit: 50 });
+      this.projects = res.data ?? [];
+    } catch {
+      this.projects = [];
+    } finally {
+      this.loading = false;
+    }
   }
 
-  ngOnInit(): void {
-    this.dispatchLoad();
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
-  private dispatchLoad(): void {
-    const params: Record<string, any> = { page: this.page, limit: 10 };
-    if (this.statusFilter) params['status'] = this.statusFilter;
-    if (this.searchQuery) params['search'] = this.searchQuery;
-    this.store.dispatch(MarketplaceActions.loadListings({ params }));
-  }
-
-  protected reload(): void {
-    this.dispatchLoad();
-  }
-
-  protected onPageChange(page: number): void {
-    this.page = page;
-    this.store.dispatch(MarketplaceActions.setListingsPage({ page }));
-    this.dispatchLoad();
-  }
-
-  protected filterByStatus(status: string): void {
-    this.statusFilter = status;
-    this.page = 1;
-    this.dispatchLoad();
-  }
-
-  protected onSearch(term: string): void {
-    this.searchQuery = term;
-    this.page = 1;
-    this.dispatchLoad();
-  }
-
-  protected buyListing(listing: MarketplaceListing): void {
-    this.router.navigate(['/marketplace', listing.id, 'buy']);
+  explorerUrl(contractId: string): string {
+    const net = environment.stellarNetwork === 'public' ? 'public' : 'testnet';
+    return `https://stellar.expert/explorer/${net}/contract/${contractId}`;
   }
 }

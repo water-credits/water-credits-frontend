@@ -1,42 +1,37 @@
-// Copy this file to environment.ts and fill in your values.
-// environment.ts is gitignored — never commit real secrets or keys.
-
 export const environment = {
   production: false,
   name: 'development',
 
   // Backend API & WebSocket
-  apiUrl: 'http://localhost:3000/api/v1',
-  wsUrl: 'http://localhost:3000',
+  apiUrl: 'http://localhost:3001/api/v1',
+  wsUrl: 'http://localhost:3001',
 
-  // Stellar
-  stellarNetwork: 'testnet', // 'testnet' | 'public'
+  // Stellar Testnet (Protocol 30)
+  stellarNetwork: 'testnet',
   sorobanRpcUrl: 'https://soroban-testnet.stellar.org',
 
-  // Deployed contract addresses (Stellar testnet)
+  // Live deployed v2.0 Soroban contracts (Stellar Testnet)
   contracts: {
-    creditFactory: 'REPLACE_WITH_DEPLOYED_ADDRESS',
-    verificationOracle: 'REPLACE_WITH_DEPLOYED_ADDRESS',
-    retirementRegistry: 'REPLACE_WITH_DEPLOYED_ADDRESS',
-    governance: 'REPLACE_WITH_DEPLOYED_ADDRESS',
+    projectRegistry: 'CBX5IXMOAV535OLJ66QZCCX6KYA2WK4WFA4K67XURQMJP753SRO5Z4YX',
+    mrvOracle: 'CAIK5VBCEZWMAXQNPID75XPBTWKTUMIFD5664I2LRJDCX4QSRFFQLTEP',
+    retirementRegistry: 'CA3RE47ONAU2JBL4YKIEPQCMSXZEETBY2DGRXREGP4B6LHCVQK4CYFN4',
+    governance: 'CDBGDYJT2GHTGDBZEKYU6BL3KXKBEEH7A3ITPBPSYV3KNBZ4TKOJPUHN',
   },
 
-  // Leaflet map defaults
+  // Leaflet map defaults (East Africa / Global watersheds)
   map: {
     tileUrl: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
     defaultZoom: 5,
-    defaultCenter: [20, 0] as [number, number],
+    defaultCenter: [0, 36] as [number, number],
   },
 
-  // Feature flags
   features: {
     marketplace: true,
     farmersPortal: true,
     governance: true,
   },
 
-  // Pagination
   pagination: {
     defaultPageSize: 20,
     pageSizeOptions: [10, 20, 50, 100],

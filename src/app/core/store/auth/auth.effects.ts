@@ -63,6 +63,15 @@ export class AuthEffects implements OnInitEffects {
         }
         try {
           const user = await this.authService.fetchCurrentUser();
+          // Best-effort wallet state rehydration on hard refresh (never fail auth if wallet extension is absent)
+          try {
+            await this.walletService.checkConnection?.();
+          } catch {
+            // Non-fatal: fall back to the authenticated user's persisted Stellar wallet address
+          }
+          if (user.wallet) {
+            this.store.dispatch(connectWalletSuccess({ address: user.wallet }));
+          }
           // loginSuccess sets sessionReady = true in the reducer
           return AuthActions.loginSuccess({ user, token });
         } catch {

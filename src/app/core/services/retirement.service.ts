@@ -10,6 +10,26 @@ import {
 } from '../models/retirement.model';
 import { PaginatedResponse } from '../models/pagination.model';
 
+export interface PublicCertificateVerification {
+  verified: boolean;
+  retirementId: string;
+  txHash: string;
+  explorerUrl: string | null;
+  amountM3: number;
+  unit: string;
+  purpose: string;
+  retiredAt: string;
+  certificateIpfsUri: string | null;
+  project: {
+    id: string;
+    name: string;
+    methodology: string;
+    creditTokenAddress: string | null;
+    latitude: number;
+    longitude: number;
+  } | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class RetirementService {
   constructor(private api: ApiService) {}
@@ -18,32 +38,24 @@ export class RetirementService {
     page?: number;
     limit?: number;
   }): Promise<PaginatedResponse<Retirement>> {
-    return this.api.get<PaginatedResponse<Retirement>>('/retirements', { params });
+    return this.api.get<PaginatedResponse<Retirement>>('/credits/retirements', { params });
   }
 
   async getRetirement(id: string): Promise<Retirement> {
-    return this.api.get<Retirement>(`/retirements/${id}`);
+    return this.api.get<Retirement>(`/credits/retirements/${id}/certificate`);
   }
 
   /**
-   * Step 1 of the two-phase commit.
-   *
-   * Attempts POST /retirements/prepare first (two-step backend).
-   * Falls back to POST /retirements (legacy single-step backend) on 404.
-   *
-   * In the legacy path the backend creates a confirmed record immediately,
-   * so `RetirementPrepareResponse.unsignedXdr` will be absent — the effect
-   * skips the Freighter-signing step and emits `retirementConfirmed` directly.
+   * Non-custodial Step 1: Request an unsigned SEP-41 `retire()` transaction XDR
+   * from `POST /credits/retire/prepare` for Freighter / LOBSTR / xBull signing.
    */
   async prepareRetirement(data: RetirementRequest): Promise<RetirementPrepareResponse> {
     try {
-      return await this.api.post<RetirementPrepareResponse>('/retirements/prepare', data);
+      return await this.api.post<RetirementPrepareResponse>('/credits/retire/prepare', data);
     } catch (err: unknown) {
-      // 404 → backend doesn't implement /prepare; fall back to single-POST.
       const status = getApiError(err)?.status;
       if (status === 404) {
-        const retirement = await this.api.post<Retirement>('/retirements', data);
-        // No XDR → the legacy backend already committed the record.
+        const retirement = await this.api.post<Retirement>('/credits/retire', data);
         return { retirement };
       }
       throw err;
@@ -51,14 +63,22 @@ export class RetirementService {
   }
 
   /**
-   * Step 3 of the two-phase commit.
-   * Submits the Freighter-signed XDR back to the backend for on-chain broadcast.
+   * Non-custodial Step 3: Broadcast the wallet-signed retirement XDR to Stellar.
    */
   async submitRetirement(payload: RetirementSubmitRequest): Promise<Retirement> {
-    return this.api.post<Retirement>('/retirements/submit', payload);
+    return this.api.post<Retirement>('/credits/retire/submit', payload);
   }
 
   async getCertificate(id: string): Promise<RetirementCertificate> {
-    return this.api.get<RetirementCertificate>(`/retirements/${id}/certificate`);
+    return this.api.get<RetirementCertificate>(`/credits/retirements/${id}/certificate`);
+  }
+
+  /**
+   * Publicly verify any Water Stewardship Certificate by UUID or Stellar tx hash.
+   */
+  async verifyCertificate(idOrTxHash: string): Promise<PublicCertificateVerification> {
+    return this.api.get<PublicCertificateVerification>(
+      `/credits/certificates/${encodeURIComponent(idOrTxHash)}/verify`,
+    );
   }
 }

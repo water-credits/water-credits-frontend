@@ -29,6 +29,20 @@ export const routes: Routes = [
       import('./features/explore/explore/explore').then((m) => m.ExploreComponent),
   },
   {
+    path: 'verify',
+    loadComponent: () =>
+      import('./features/retirement/certificate-verifier/certificate-verifier').then(
+        (m) => m.CertificateVerifierComponent,
+      ),
+  },
+  {
+    path: 'verify/:id',
+    loadComponent: () =>
+      import('./features/retirement/certificate-verifier/certificate-verifier').then(
+        (m) => m.CertificateVerifierComponent,
+      ),
+  },
+  {
     path: '',
     component: DefaultLayoutComponent,
     canActivate: [AuthGuard],
