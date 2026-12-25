@@ -53,7 +53,7 @@ export class UIEffects implements OnInitEffects {
     }
     // Return a no-op action so NgRx has something to dispatch.
     // setDarkMode with the default value is safe — it matches initialState.
-    return UIActions.setDarkMode({ isDark: true });
+    return UIActions.setDarkMode({ isDark: false });
   }
 
   /**

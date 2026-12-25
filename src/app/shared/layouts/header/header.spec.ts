@@ -12,6 +12,13 @@ describe('HeaderComponent', () => {
   let store: MockStore;
 
   const initialState = {
+    auth: {
+      user: { id: 'u1', wallet: 'GABC123' },
+      token: 'tok-abc',
+      sessionReady: true,
+      loading: false,
+      error: null,
+    },
     ui: {
       sidebarOpen: true,
       isDarkMode: true,

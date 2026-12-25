@@ -16,11 +16,11 @@ import { ToastContainerComponent } from '../../components/toast-container/toast-
     ToastContainerComponent,
   ],
   template: `
-    <div class="min-h-screen flex flex-col">
+    <div class="min-h-screen flex flex-col overflow-x-hidden">
       <app-header></app-header>
-      <div class="flex flex-1">
+      <div class="flex flex-1 min-w-0 relative">
         <app-sidebar></app-sidebar>
-        <main class="flex-1 p-6 overflow-y-auto bg-slate-50 dark:bg-dark-bg">
+        <main class="flex-1 min-w-0 p-3 sm:p-4 lg:p-6 overflow-y-auto bg-slate-50 dark:bg-dark-bg">
           <router-outlet></router-outlet>
         </main>
       </div>

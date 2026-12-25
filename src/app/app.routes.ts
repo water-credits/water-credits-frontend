@@ -7,7 +7,7 @@ import { DefaultLayoutComponent } from './shared/layouts/default-layout/default-
 import { AuthLayoutComponent } from './shared/layouts/auth-layout/auth-layout';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: '', redirectTo: 'explore', pathMatch: 'full' },
   {
     path: 'auth',
     component: AuthLayoutComponent,
@@ -24,33 +24,44 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'explore',
-    loadComponent: () =>
-      import('./features/explore/explore/explore').then((m) => m.ExploreComponent),
-  },
-  {
-    path: 'verify',
-    loadComponent: () =>
-      import('./features/retirement/certificate-verifier/certificate-verifier').then(
-        (m) => m.CertificateVerifierComponent,
-      ),
-  },
-  {
-    path: 'verify/:id',
-    loadComponent: () =>
-      import('./features/retirement/certificate-verifier/certificate-verifier').then(
-        (m) => m.CertificateVerifierComponent,
-      ),
-  },
-  {
     path: '',
     component: DefaultLayoutComponent,
-    canActivate: [AuthGuard],
     children: [
+      // ── Public Protocol Routes (no login required) ──────────────────────
       {
-        path: 'dashboard',
+        path: 'explore',
         loadComponent: () =>
-          import('./features/dashboard/dashboard/dashboard').then((m) => m.DashboardComponent),
+          import('./features/explore/explore/explore').then((m) => m.ExploreComponent),
+      },
+      {
+        path: 'verify',
+        loadComponent: () =>
+          import('./features/retirement/certificate-verifier/certificate-verifier').then(
+            (m) => m.CertificateVerifierComponent,
+          ),
+      },
+      {
+        path: 'verify/:id',
+        loadComponent: () =>
+          import('./features/retirement/certificate-verifier/certificate-verifier').then(
+            (m) => m.CertificateVerifierComponent,
+          ),
+      },
+      {
+        path: 'marketplace',
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/marketplace/marketplace-listings/marketplace-listings').then(
+                (m) => m.MarketplaceListingsComponent,
+              ),
+          },
+          {
+            path: '**',
+            redirectTo: '',
+          },
+        ],
       },
       {
         path: 'projects',
@@ -64,6 +75,7 @@ export const routes: Routes = [
           },
           {
             path: 'new',
+            canActivate: [AuthGuard],
             loadComponent: () =>
               import('./features/projects/project-form/project-form').then(
                 (m) => m.ProjectFormComponent,
@@ -79,6 +91,7 @@ export const routes: Routes = [
           },
           {
             path: ':id/edit',
+            canActivate: [AuthGuard],
             loadComponent: () =>
               import('./features/projects/project-form/project-form').then(
                 (m) => m.ProjectFormComponent,
@@ -88,7 +101,43 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'governance',
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./features/governance/governance-dashboard/governance-dashboard').then(
+                (m) => m.GovernanceDashboardComponent,
+              ),
+          },
+          {
+            path: 'new',
+            canActivate: [AuthGuard],
+            loadComponent: () =>
+              import('./features/governance/proposal-form/proposal-form').then(
+                (m) => m.ProposalFormComponent,
+              ),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./features/governance/proposal-detail/proposal-detail').then(
+                (m) => m.ProposalDetailComponent,
+              ),
+          },
+        ],
+      },
+
+      // ── Authenticated & Role-Gated Routes ───────────────────────────────
+      {
+        path: 'dashboard',
+        canActivate: [AuthGuard],
+        loadComponent: () =>
+          import('./features/dashboard/dashboard/dashboard').then((m) => m.DashboardComponent),
+      },
+      {
         path: 'sensors',
+        canActivate: [AuthGuard],
         children: [
           {
             path: '',
@@ -115,6 +164,7 @@ export const routes: Routes = [
       },
       {
         path: 'credits',
+        canActivate: [AuthGuard],
         children: [
           {
             path: '',
@@ -133,23 +183,8 @@ export const routes: Routes = [
         ],
       },
       {
-        path: 'marketplace',
-        children: [
-          {
-            path: '',
-            loadComponent: () =>
-              import('./features/marketplace/marketplace-listings/marketplace-listings').then(
-                (m) => m.MarketplaceListingsComponent,
-              ),
-          },
-          {
-            path: '**',
-            redirectTo: '',
-          },
-        ],
-      },
-      {
         path: 'retirement',
+        canActivate: [AuthGuard],
         children: [
           {
             path: '',
@@ -176,7 +211,7 @@ export const routes: Routes = [
       },
       {
         path: 'farmers',
-        canActivate: [RoleGuard],
+        canActivate: [AuthGuard, RoleGuard],
         data: { roles: [UserRole.FARMER] },
         children: [
           {
@@ -217,34 +252,8 @@ export const routes: Routes = [
         ],
       },
       {
-        path: 'governance',
-        children: [
-          {
-            path: '',
-            loadComponent: () =>
-              import('./features/governance/governance-dashboard/governance-dashboard').then(
-                (m) => m.GovernanceDashboardComponent,
-              ),
-          },
-          {
-            path: 'new',
-            loadComponent: () =>
-              import('./features/governance/proposal-form/proposal-form').then(
-                (m) => m.ProposalFormComponent,
-              ),
-          },
-          {
-            path: ':id',
-            loadComponent: () =>
-              import('./features/governance/proposal-detail/proposal-detail').then(
-                (m) => m.ProposalDetailComponent,
-              ),
-          },
-        ],
-      },
-      {
         path: 'admin',
-        canActivate: [RoleGuard],
+        canActivate: [AuthGuard, RoleGuard],
         data: { roles: [UserRole.ADMIN] },
         children: [
           {
@@ -289,5 +298,5 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: 'dashboard' },
+  { path: '**', redirectTo: 'explore' },
 ];

@@ -20,8 +20,8 @@ export interface UIState {
 }
 
 export const initialState: UIState = {
-  sidebarOpen: true,
-  isDarkMode: true,
+  sidebarOpen: typeof window !== 'undefined' ? window.innerWidth >= 1024 : true,
+  isDarkMode: false,
   isLoading: false,
   notifications: [],
   unreadNotificationCount: 0,

@@ -1,8 +1,7 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { LucideAngularModule, Filter, X, MapPin } from 'lucide-angular';
+import { LucideAngularModule, Filter, X } from 'lucide-angular';
 import { MapViewComponent, MapMarker } from '../../../shared/components/map-view/map-view';
 import { SearchInputComponent } from '../../../shared/components/search-input/search-input';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge';
@@ -18,7 +17,6 @@ import { Project, ProjectFilters, ProjectStatus } from '../../../core/models/pro
   imports: [
     CommonModule,
     FormsModule,
-    RouterLink,
     LucideAngularModule,
     MapViewComponent,
     SearchInputComponent,
@@ -28,25 +26,9 @@ import { Project, ProjectFilters, ProjectStatus } from '../../../core/models/pro
     EmptyStateComponent,
   ],
   template: `
-    <div class="min-h-screen flex flex-col bg-white dark:bg-dark-bg">
-      <header
-        class="flex items-center justify-between px-4 md:px-6 py-3 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-dark-bg-lighter shrink-0"
-      >
-        <div class="flex items-center gap-2">
-          <lucide-angular [img]="MapPinIcon" class="w-5 h-5 text-stellar-blue"></lucide-angular>
-          <span class="font-semibold text-slate-900 dark:text-white">Water Credits Explorer</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <a
-            routerLink="/verify"
-            class="text-sm font-medium text-slate-600 hover:text-stellar-blue"
-          >
-            Verify Certificate
-          </a>
-          <a routerLink="/auth/login" class="btn btn-sm btn-outline">Sign In</a>
-        </div>
-      </header>
-
+    <div
+      class="flex flex-col bg-white dark:bg-dark-bg rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden"
+    >
       <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
         <div class="flex-1 relative">
           <app-map-view
@@ -62,7 +44,7 @@ import { Project, ProjectFilters, ProjectStatus } from '../../../core/models/pro
           <button
             type="button"
             (click)="filterPanelOpen = !filterPanelOpen"
-            class="md:hidden absolute bottom-4 right-4 z-[500] btn btn-primary shadow-lg flex items-center gap-2"
+            class="md:hidden absolute bottom-14 right-3 z-[1100] btn btn-primary shadow-lg flex items-center gap-2"
           >
             <lucide-angular [img]="FilterIcon" class="w-4 h-4"></lucide-angular>
             Filters &amp; List
@@ -70,7 +52,7 @@ import { Project, ProjectFilters, ProjectStatus } from '../../../core/models/pro
         </div>
 
         <aside
-          class="w-full md:w-96 border-l border-slate-200 dark:border-slate-700 bg-white dark:bg-dark-bg-lighter overflow-y-auto p-4 space-y-4 fixed md:static inset-x-0 bottom-0 z-[400] max-h-[70vh] md:max-h-none rounded-t-2xl md:rounded-none shadow-2xl md:shadow-none transition-transform"
+          class="w-full md:w-96 border-l border-slate-200 dark:border-slate-700 bg-white dark:bg-dark-bg-lighter overflow-y-auto p-4 space-y-4 fixed md:static inset-x-0 bottom-0 z-[1200] max-h-[75vh] md:max-h-none rounded-t-2xl md:rounded-none shadow-2xl md:shadow-none transition-transform"
           [class.translate-y-full]="!filterPanelOpen"
           [class.md:translate-y-0]="true"
         >
@@ -234,7 +216,6 @@ export class ExploreComponent implements OnInit, OnDestroy {
   protected readonly statusOptions = Object.values(ProjectStatus);
   protected readonly FilterIcon = Filter;
   protected readonly XIcon = X;
-  protected readonly MapPinIcon = MapPin;
 
   private methodologyDebounceHandle: ReturnType<typeof setTimeout> | null = null;
 
@@ -254,7 +235,8 @@ export class ExploreComponent implements OnInit, OnDestroy {
   @HostListener('window:resize')
   updateMapHeight(): void {
     if (typeof window !== 'undefined') {
-      this.mapHeight = Math.max(320, window.innerHeight - 64);
+      const offset = window.innerWidth < 768 ? 104 : 116;
+      this.mapHeight = Math.max(360, window.innerHeight - offset);
     }
   }
 

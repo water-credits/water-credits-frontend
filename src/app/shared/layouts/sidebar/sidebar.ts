@@ -17,9 +17,13 @@ import {
   ShieldCheck,
   ChevronLeft,
   Activity,
+  MapPin,
+  BadgeCheck,
+  LogIn,
 } from 'lucide-angular';
 import { toggleSidebar } from '../../../core/store/ui/ui.actions';
 import { selectSidebarOpen } from '../../../core/store/ui/ui.selectors';
+import { selectIsAuthenticated } from '../../../core/store/auth/auth.selectors';
 import { NavItem } from '../../../core/models/shared-interfaces.model';
 
 @Component({
@@ -27,16 +31,24 @@ import { NavItem } from '../../../core/models/shared-interfaces.model';
   standalone: true,
   imports: [RouterLink, RouterLinkActive, NgIf, NgFor, LucideAngularModule],
   template: `
+    <div
+      *ngIf="isOpen"
+      (click)="toggle()"
+      class="lg:hidden fixed inset-0 top-16 z-30 bg-slate-900/40 backdrop-blur-[1px]"
+      aria-hidden="true"
+    ></div>
     <aside
       [class.w-64]="isOpen"
-      [class.w-0]="!isOpen"
+      [class.-translate-x-full]="!isOpen"
+      [class.translate-x-0]="isOpen"
       [class.lg:w-16]="!isOpen"
-      class="h-full bg-white dark:bg-dark-bg-lighter border-r border-slate-200 dark:border-slate-700 transition-all duration-300 overflow-hidden flex flex-col"
+      class="fixed top-16 bottom-0 left-0 z-40 lg:static lg:top-auto lg:bottom-auto lg:translate-x-0 h-[calc(100dvh-4rem)] lg:h-full bg-white dark:bg-dark-bg-lighter border-r border-slate-200 dark:border-slate-700 transition-all duration-300 overflow-hidden flex flex-col shrink-0"
     >
       <div class="flex-1 py-4 space-y-1 px-2 overflow-y-auto">
         <a
           *ngFor="let item of navItems; trackBy: trackByNavItem"
           [routerLink]="item.route"
+          (click)="onNavClick()"
           routerLinkActive="bg-stellar-blue/10 text-stellar-blue dark:text-stellar-blue-light border-stellar-blue"
           #rla="routerLinkActive"
           [class]="
@@ -50,7 +62,7 @@ import { NavItem } from '../../../core/models/shared-interfaces.model';
           <span *ngIf="isOpen" class="whitespace-nowrap">{{ item.label }}</span>
         </a>
       </div>
-      <div class="p-3 border-t border-slate-200 dark:border-slate-700">
+      <div class="hidden lg:block p-3 border-t border-slate-200 dark:border-slate-700">
         <button
           (click)="toggle()"
           class="flex items-center gap-2 px-3 py-2 w-full rounded-lg text-sm text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
@@ -67,18 +79,31 @@ import { NavItem } from '../../../core/models/shared-interfaces.model';
   `,
 })
 export class SidebarComponent implements OnInit, OnDestroy {
-  protected navItems: NavItem[] = [
+  private readonly publicNavItems: NavItem[] = [
+    { label: 'Explore Map', route: '/explore', icon: MapPin },
+    { label: 'Projects', route: '/projects', icon: Leaf },
+    { label: 'Liquidity Hub', route: '/marketplace', icon: ShoppingCart },
+    { label: 'Governance', route: '/governance', icon: Vote },
+    { label: 'Verify Certificate', route: '/verify', icon: BadgeCheck },
+    { label: 'Sign In', route: '/auth/login', icon: LogIn },
+  ];
+
+  private readonly authNavItems: NavItem[] = [
     { label: 'Dashboard', route: '/dashboard', icon: LayoutDashboard },
+    { label: 'Explore Map', route: '/explore', icon: MapPin },
     { label: 'Projects', route: '/projects', icon: Leaf },
     { label: 'Sensors', route: '/sensors', icon: Radio },
     { label: 'Credits', route: '/credits', icon: Coins },
-    { label: 'Marketplace', route: '/marketplace', icon: ShoppingCart },
+    { label: 'Liquidity Hub', route: '/marketplace', icon: ShoppingCart },
     { label: 'Retirement', route: '/retirement', icon: ArrowLeftRight },
+    { label: 'Verify Certificate', route: '/verify', icon: BadgeCheck },
     { label: 'Farmers', route: '/farmers', icon: Sprout },
     { label: 'Governance', route: '/governance', icon: Vote },
     { label: 'Admin', route: '/admin', icon: ShieldCheck },
     { label: 'Oracle Analytics', route: '/oracle/analytics', icon: Activity },
   ];
+
+  protected navItems: NavItem[] = this.publicNavItems;
 
   protected isOpen = true;
   protected readonly ChevronLeftIcon = ChevronLeft;
@@ -95,6 +120,15 @@ export class SidebarComponent implements OnInit, OnDestroy {
           this.isOpen = open;
         },
       });
+
+    this.store
+      .select(selectIsAuthenticated)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (isAuth) => {
+          this.navItems = isAuth ? this.authNavItems : this.publicNavItems;
+        },
+      });
   }
 
   ngOnDestroy(): void {
@@ -104,6 +138,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   toggle(): void {
     this.store.dispatch(toggleSidebar());
+  }
+
+  onNavClick(): void {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024 && this.isOpen) {
+      this.store.dispatch(toggleSidebar());
+    }
   }
 
   trackByNavItem(_index: number, item: NavItem): string {
